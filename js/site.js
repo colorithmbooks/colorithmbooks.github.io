@@ -29,4 +29,18 @@
     const t = document.getElementById('h.z738vmc1gobw');
     if (t) setTimeout(() => t.scrollIntoView(), 50);
   }
+
+  // Count clicks on printables, book shops and email sign-ups (GoatCounter: no cookies, no personal data).
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || !window.goatcounter || !window.goatcounter.count) return;
+    const u = new URL(a.href, location.href);
+    const file = u.pathname.startsWith('/files/');
+    if (!/^https?:$/.test(u.protocol) || (u.host === location.host && !file)) return;
+    const kind = file || /drive\.google/.test(u.host) ? 'print' : /kit\.com$/.test(u.host) ? 'signup' : /amazon|bookshop|play\.google/.test(u.host) ? 'shop' : 'link';
+    const box = a.closest('article, section, .card');
+    const head = a.querySelector('h2, h3') || (box && box.querySelector('h2, h3'));
+    const name = [head && head.textContent, kind === 'shop' && u.host.replace(/^www\./, ''), !head && a.textContent].filter(Boolean).join(' ').trim().replace(/\s+/g, ' ');
+    window.goatcounter.count({ path: (kind + ': ' + name).slice(0, 120), title: name.slice(0, 120), event: true });
+  }, true);
 }
